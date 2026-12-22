@@ -48,9 +48,9 @@ CTxMemPool mempool;
 unsigned int nTransactionsUpdated = 0;
 
 map<uint256, CBlockIndex*> mapBlockIndex;
-// UNIRUST genesis (finalized draft: owner premine address)
-uint256 hashGenesisBlock("0x00000cd34c8f310c96692636eaaf7f65c2ad7b8178bda40c89d9706f91326060");
-uint256 hashGenesisBlockTestNet("0x00000cd34c8f310c96692636eaaf7f65c2ad7b8178bda40c89d9706f91326060");
+// UNIRUST genesis (finalized: owner premine address, scrypt-PoW-mined)
+uint256 hashGenesisBlock("0xb7bf6e20170b6336b9fa347d4b8e267bcda001e05a1833c8a6b27a13751adaad");
+uint256 hashGenesisBlockTestNet("0xb7bf6e20170b6336b9fa347d4b8e267bcda001e05a1833c8a6b27a13751adaad");
 static CBigNum bnProofOfWorkLimit(~uint256(0) >> 20); // Unify: starting difficulty is 1 / 2^12
 CBlockIndex* pindexGenesisBlock = NULL;
 int nBestHeight = -1;
@@ -3887,7 +3887,13 @@ bool AbortNode(const std::string &strMessage) {
 
 bool CheckDiskSpace(uint64 nAdditionalBytes)
 {
-    uint64 nFreeBytesAvailable = boost::filesystem::space(GetDataDir()).available;
+    uint64 nFreeBytesAvailable = 0;
+    try {
+        nFreeBytesAvailable = boost::filesystem::space(GetDataDir()).available;
+    } catch (std::exception &e) {
+        printf("CheckDiskSpace: warning: %s\n", e.what());
+        return true; // don't block startup on space() failure
+    }
 
     // Check for nMinDiskSpace bytes (currently 50MB)
     if (nFreeBytesAvailable < nMinDiskSpace + nAdditionalBytes)
@@ -4189,12 +4195,12 @@ bool InitBlockIndex() {
         block.nVersion = 1;
         block.nTime = 1766448000;
         block.nBits = 0x1e0ffff0;
-        block.nNonce = 368544;
+        block.nNonce = 306628;
 
         if (fTestNet)
         {
             txNew.nTime = block.nTime = 1766448000;
-            block.nNonce = 368544;
+            block.nNonce = 306628;
         }
 
         //// debug print
