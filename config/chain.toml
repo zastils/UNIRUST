@@ -35,9 +35,10 @@ secret_prefix = 188
 bech32_hrp = "unir"
 
 [genesis]
-status = "mined-draft"
+status = "mined-draft-owner-pubkey"
 timestamp_utc = "2026-12-22T00:00:00Z"
 message = "UNIRUST 2026-12-22 PoS from block 1"
-nonce = 241961
-genesis_hash = "00000a6e295dc344423e1ad21f271aa6c55fdb6cef8a6adc9a94a8c25a4568fd"
-merkle_root = "5bf5924f112c63f19cb110e0fce5ba54b6f0310b197a43e42a1fdbf6c699928e"
+nonce = 627850
+genesis_hash = "00000ecf458b1bd551d25dc0cb0a30c726ec544400ff624d66d332db5ae2bd20"
+merkle_root = "90a12c2ba02fbe06a1b2c445afdc1aac578865fdab7d891dcf9dbf28441d678d"
+premine_pubkey = "045b66b2688aa93a297b0f36fb9d38de45d9b9ef0ec2fb779018206557d300e585dd911e39cc33ee0879ba0ec2e3456368f9db78213791cc9c9fb8e91287ec66af"
