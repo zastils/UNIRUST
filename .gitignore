@@ -1,0 +1,5 @@
+
+# build artifacts
+cpp-source/src/obj/
+cpp-source/src/unifyd
+cpp-source/src/unirustd

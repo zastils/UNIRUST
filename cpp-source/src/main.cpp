@@ -48,9 +48,9 @@ CTxMemPool mempool;
 unsigned int nTransactionsUpdated = 0;
 
 map<uint256, CBlockIndex*> mapBlockIndex;
-// UNIRUST genesis placeholder - replace with mined genesis hash before launch
-uint256 hashGenesisBlock("0x0");
-uint256 hashGenesisBlockTestNet("0x0");
+// UNIRUST genesis (mined)
+uint256 hashGenesisBlock("0x00000a6e295dc344423e1ad21f271aa6c55fdb6cef8a6adc9a94a8c25a4568fd");
+uint256 hashGenesisBlockTestNet("0x00000a6e295dc344423e1ad21f271aa6c55fdb6cef8a6adc9a94a8c25a4568fd");
 static CBigNum bnProofOfWorkLimit(~uint256(0) >> 20); // Unify: starting difficulty is 1 / 2^12
 CBlockIndex* pindexGenesisBlock = NULL;
 int nBestHeight = -1;
@@ -4188,35 +4188,21 @@ bool InitBlockIndex() {
         block.nVersion = 1;
         block.nTime = 1766448000;
         block.nBits = 0x1e0ffff0;
-        block.nNonce = 0;
+        block.nNonce = 241961;
 
         if (fTestNet)
         {
             txNew.nTime = block.nTime = 1766448000;
-            block.nNonce = 0;
-        }
-
-        // Mine genesis (PoW-style nonce search to satisfy nBits)
-        {
-            uint256 hashTarget = CBigNum().SetCompact(block.nBits).getuint256();
-            while (block.GetHash() > hashTarget) {
-                ++block.nNonce;
-                if (block.nNonce == 0) { ++block.nTime; txNew.nTime = block.nTime; block.vtx[0] = txNew; block.hashMerkleRoot = block.BuildMerkleTree(); }
-            }
+            block.nNonce = 241961;
         }
 
         //// debug print
         uint256 hash = block.GetHash();
         printf("UNIRUST genesis hash: %s\n", hash.ToString().c_str());
         printf("UNIRUST merkle root: %s\n", block.hashMerkleRoot.ToString().c_str());
-        printf("UNIRUST genesis nonce: %u\n", block.nNonce);
-        printf("UNIRUST genesis time: %u\n", block.nTime);
         block.print();
-        // TODO: once mined/finalized, hardcode hash/merkle/nonce/time and restore asserts:
-        // assert(block.hashMerkleRoot == uint256("0x..."));
-        // assert(hash == hashGenesisBlock);
-        hashGenesisBlock = hash;
-        hashGenesisBlockTestNet = hash;
+        assert(block.hashMerkleRoot == uint256("0x5bf5924f112c63f19cb110e0fce5ba54b6f0310b197a43e42a1fdbf6c699928e"));
+        assert(hash == hashGenesisBlock);
 
         // Start new block file
         try {
