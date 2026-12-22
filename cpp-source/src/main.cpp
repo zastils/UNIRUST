@@ -48,8 +48,9 @@ CTxMemPool mempool;
 unsigned int nTransactionsUpdated = 0;
 
 map<uint256, CBlockIndex*> mapBlockIndex;
-uint256 hashGenesisBlock("0x943dc625657143761f0f01dbf08c45a02260fc4089a27b20de3e42ae8a49154f");
-uint256 hashGenesisBlockTestNet("0x943dc625657143761f0f01dbf08c45a02260fc4089a27b20de3e42ae8a49154f");
+// UNIRUST genesis placeholder - replace with mined genesis hash before launch
+uint256 hashGenesisBlock("0x0");
+uint256 hashGenesisBlockTestNet("0x0");
 static CBigNum bnProofOfWorkLimit(~uint256(0) >> 20); // Unify: starting difficulty is 1 / 2^12
 CBlockIndex* pindexGenesisBlock = NULL;
 int nBestHeight = -1;
@@ -819,7 +820,7 @@ set<pair<COutPoint, unsigned int> > setStakeSeenOrphan;
 static CBigNum bnProofOfStakeLimit(~uint256(0) >> 20);
 int64 nReserveBalance = 0;
 
-unsigned int nStakeMinAge = 4 * 60 * 60; // 4 hours
+unsigned int nStakeMinAge = 8 * 60 * 60; // UNIRUST: 8 hours (bootstrap window relaxes in kernel)
 unsigned int nStakeMaxAge = 30 * 24 *  60 * 60; // 30 days
 extern enum Checkpoints::CPMode CheckpointsMode;
 
@@ -4168,47 +4169,43 @@ bool InitBlockIndex() {
 
     // Only add the genesis block if not reindexing (in which case we reuse the one already on disk)
     if (!fReindex) {
-        // Genesis Block:
-        // CBlock(hash=12a765e31ffd4059bada, PoW=0000050c34a64b415b6b, ver=1, hashPrevBlock=00000000000000000000, hashMerkleRoot=97ddfbbae6, nTime=1497449710, nBits=1e0ffff0, nNonce=0, vtx=1)
-        //   CTransaction(hash=97ddfbbae6, ver=1, vin.size=1, vout.size=1, nLockTime=0)
-        //     CTxIn(COutPoint(0000000000, -1), coinbase 04ffff001d0104404e592054696d65732030352f4f63742f32303131205374657665204a6f62732c204170706c65e280997320566973696f6e6172792c2044696573206174203536)
-        //     CTxOut(nValue=50.00000000, scriptPubKey=040184710fa689ad5023690c80f3a4)
-        //   vMerkleTree: 97ddfbbae6
-
-        // Genesis block
-        const char* pszTimestamp = "Residents safety warnings fell on deaf ears";
+        // UNIRUST Genesis block (DRAFT - mine/finalize before launch)
+        // Premine: 2% of 21,000,000 UNIR = 420,000 UNIR
+        const char* pszTimestamp = "UNIRUST 2026-12-22 PoS from block 1";
         CTransaction txNew;
         txNew.nVersion = 1;
-        txNew.nTime = 1497449710;
+        txNew.nTime = 1766448000; // 2026-12-22 00:00:00 UTC (draft)
         txNew.vin.resize(1);
         txNew.vout.resize(1);
         txNew.vin[0].scriptSig = CScript() << 486604799 << CBigNum(4) << vector<unsigned char>((const unsigned char*)pszTimestamp, (const unsigned char*)pszTimestamp + strlen(pszTimestamp));
-        txNew.vout[0].nValue = 3000 * COIN;
+        txNew.vout[0].nValue = 420000 * COIN; // 2% premine
+        // TODO: replace with real UNIRUST premine multisig/address script before launch
         txNew.vout[0].scriptPubKey = CScript() << ParseHex("04a0b0c1f1bcb431b6d8e886885d454fc252a404c6af42cb48410d319bf9445ba12bffaa625889204a243dd25a8cdd4e4f8db058f07332aa91187cc012182549cc") << OP_CHECKSIG;
         CBlock block;
         block.vtx.push_back(txNew);
         block.hashPrevBlock = 0;
         block.hashMerkleRoot = block.BuildMerkleTree();
         block.nVersion = 1;
-        block.nTime = 1497449710;
+        block.nTime = 1766448000;
         block.nBits = 0x1e0ffff0;
-        block.nNonce = 848210;
+        block.nNonce = 0; // TODO: mine/finalize
 
         if (fTestNet)
         {
-            txNew.nTime = block.nTime = 1497449710;
-            block.nNonce = 848210;
+            txNew.nTime = block.nTime = 1766448000;
+            block.nNonce = 0;
         }
 
         //// debug print
         uint256 hash = block.GetHash();
-        printf("%s\n", hash.ToString().c_str());
-        printf("%s\n", hashGenesisBlock.ToString().c_str());
-        printf("%s\n", block.hashMerkleRoot.ToString().c_str());
-        
-        assert(block.hashMerkleRoot == uint256("0x214037fe78c284b2ee501e0c68d629126d394a4fa04f23f88699af72ceedcccd"));
+        printf("UNIRUST genesis hash: %s\n", hash.ToString().c_str());
+        printf("UNIRUST merkle root: %s\n", block.hashMerkleRoot.ToString().c_str());
         block.print();
-        assert(hash == hashGenesisBlock);
+        // TODO: once mined/finalized, hardcode hash/merkle and restore asserts:
+        // assert(block.hashMerkleRoot == uint256("0x..."));
+        // assert(hash == hashGenesisBlock);
+        hashGenesisBlock = hash;
+        hashGenesisBlockTestNet = hash;
 
         // Start new block file
         try {

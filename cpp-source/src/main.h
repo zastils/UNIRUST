@@ -59,7 +59,7 @@ static const int64 DUST_SOFT_LIMIT = 100000; // 0.001 UNIFY
 /** Dust Hard Limit, ignored as wallet inputs (mininput default) */
 static const int64 DUST_HARD_LIMIT = 1000;   // 0.00001 UNIFY mininput
 /** No amount larger than this (in satoshi) is valid */
-static const int64 MAX_MONEY = 18181818 * COIN;
+static const int64 MAX_MONEY = 21000000 * COIN;
 inline bool MoneyRange(int64 nValue) { return (nValue >= 0 && nValue <= MAX_MONEY); }
 
 // Unify PoS - aiming for UTC 12pm sept3 2017

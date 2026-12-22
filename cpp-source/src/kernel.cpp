@@ -287,8 +287,14 @@ bool CheckStakeKernelHash(unsigned int nBits, const CBlock& blockFrom, unsigned 
     if (nTimeTx < nTimeTxPrev)  // Transaction timestamp violation
         return error("CheckStakeKernelHash() : nTime violation: nTimeTx < txPrev.nTime");
 
-    if (nTimeBlockFrom + nStakeMinAge > nTimeTx) // Min age requirement
-        return error("CheckStakeKernelHash() : min age violation");
+    {
+        unsigned int nMinAge = nStakeMinAge;
+        // UNIRUST bootstrap: allow early premine staking from block 1
+        if (pindexBest && pindexBest->nHeight < 500)
+            nMinAge = 0;
+        if (nTimeBlockFrom + nMinAge > nTimeTx) // Min age requirement
+            return error("CheckStakeKernelHash() : min age violation");
+    }
 
     CBigNum bnTargetPerCoinDay;
     bnTargetPerCoinDay.SetCompact(nBits);
