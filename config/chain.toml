@@ -1,0 +1,43 @@
+[chain]
+name = "UNIRUST"
+ticker = "UNIR"
+symbol = "UNIR"
+network = "mainnet"
+block_time_seconds = 60
+coinbase_maturity = 60
+stake_min_age_seconds = 28800 # 8 hours (disabled during bootstrap window)
+max_block_size_bytes = 2000000
+
+[supply]
+model = "fixed"
+total_supply = 21000000
+premine_total = 420000
+premine_percent = 2.0
+mineable_or_stakable = 20580000
+
+[consensus]
+type = "pos"
+pos_from_block1 = true
+bootstrap_window_blocks = 500
+bootstrap_allow_premine_stake_without_age = true
+bootstrap_relax_stake_history = true
+
+[network]
+p2p_port = 28444
+rpc_port = 28445
+message_magic = "UNIR" # replace with unique 4-byte magic before launch
+
+[addresses]
+# placeholders - finalize before genesis
+pubkey_prefix = 60
+script_prefix = 85
+secret_prefix = 188
+bech32_hrp = "unir"
+
+[genesis]
+status = "not-generated"
+timestamp_utc = "TBD"
+message = "TBD"
+nonce = 0
+genesis_hash = "TBD"
+merkle_root = "TBD"
