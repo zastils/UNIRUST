@@ -18,6 +18,8 @@ Early scaffold only. Consensus/network/wallet are not implemented yet.
 
 - [Draft chain spec](docs/spec-draft.md)
 - [Launch plan](docs/launch-plan.md)
+- [Genesis/premine plan](docs/genesis-plan.md)
+- [Airdrop claim policy (draft)](docs/airdrop-claims.md)
 
 ## Next implementation steps
 
