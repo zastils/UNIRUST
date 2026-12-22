@@ -1,0 +1,8 @@
+[package]
+name = "unirust"
+version = "0.1.0"
+edition = "2021"
+description = "UNIRUST - experimental Rust PoS blockchain/wallet"
+license = "MIT"
+
+[dependencies]
