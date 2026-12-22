@@ -41,27 +41,24 @@ namespace Checkpoints
     // + Contains no strange transactions
     static MapCheckpoints mapCheckpoints =
         boost::assign::map_list_of
-        (  0, 		uint256("0x943dc625657143761f0f01dbf08c45a02260fc4089a27b20de3e42ae8a49154f"))
-        (  5000, 	uint256("0xbdb71c293421c5546c28d23780f1e8ea153876424fc4534ee23b03c96c25b4fd"))
-        (  10750, 	uint256("0x666cf55f45d47776862bd958963f46923274562176d7009a33eb6a26e60e2320"))
+        (  0, uint256("0x00000cd34c8f310c96692636eaaf7f65c2ad7b8178bda40c89d9706f91326060"))
         ;
     static const CCheckpointData data = {
         &mapCheckpoints,
-        1497449710, // * UNIX timestamp of last checkpoint block
-        22050, // * total number of transactions between genesis and last checkpoint
-        // (the tx=... number in the SetBestChain debug.log lines)
-        120.0 // * estimated number of transactions per day after checkpoint
+        1766448000, // * UNIX timestamp of last checkpoint block
+        1, // * total number of transactions between genesis and last checkpoint
+        1440.0 // * estimated number of transactions per day after checkpoint
     };
 
     static MapCheckpoints mapCheckpointsTestnet =
         boost::assign::map_list_of
-        (  0, uint256("0x943dc625657143761f0f01dbf08c45a02260fc4089a27b20de3e42ae8a49154f"))
+        (  0, uint256("0x00000cd34c8f310c96692636eaaf7f65c2ad7b8178bda40c89d9706f91326060"))
         ;
     static const CCheckpointData dataTestnet = {
         &mapCheckpointsTestnet,
-        1497449710,
+        1766448000,
         0,
-        120
+        1440
     };
 
     const CCheckpointData &Checkpoints() {
