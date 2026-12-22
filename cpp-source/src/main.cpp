@@ -48,9 +48,9 @@ CTxMemPool mempool;
 unsigned int nTransactionsUpdated = 0;
 
 map<uint256, CBlockIndex*> mapBlockIndex;
-// UNIRUST genesis (mined, premine to owner pubkey)
-uint256 hashGenesisBlock("0x00000ecf458b1bd551d25dc0cb0a30c726ec544400ff624d66d332db5ae2bd20");
-uint256 hashGenesisBlockTestNet("0x00000ecf458b1bd551d25dc0cb0a30c726ec544400ff624d66d332db5ae2bd20");
+// UNIRUST genesis (finalized draft: owner premine address)
+uint256 hashGenesisBlock("0x00000cd34c8f310c96692636eaaf7f65c2ad7b8178bda40c89d9706f91326060");
+uint256 hashGenesisBlockTestNet("0x00000cd34c8f310c96692636eaaf7f65c2ad7b8178bda40c89d9706f91326060");
 static CBigNum bnProofOfWorkLimit(~uint256(0) >> 20); // Unify: starting difficulty is 1 / 2^12
 CBlockIndex* pindexGenesisBlock = NULL;
 int nBestHeight = -1;
@@ -4179,8 +4179,9 @@ bool InitBlockIndex() {
         txNew.vout.resize(1);
         txNew.vin[0].scriptSig = CScript() << 486604799 << CBigNum(4) << vector<unsigned char>((const unsigned char*)pszTimestamp, (const unsigned char*)pszTimestamp + strlen(pszTimestamp));
         txNew.vout[0].nValue = 420000 * COIN; // 2% premine
-        // UNIRUST premine owner pubkey (generated 2026-12-23). Private key stored locally by operator.
-        txNew.vout[0].scriptPubKey = CScript() << ParseHex("045b66b2688aa93a297b0f36fb9d38de45d9b9ef0ec2fb779018206557d300e585dd911e39cc33ee0879ba0ec2e3456368f9db78213791cc9c9fb8e91287ec66af") << OP_CHECKSIG;
+        // UNIRUST premine owner address (generated 2026-12-23). Private key stored locally by operator.
+        // Address: VZHv7aNFw98nxvAYNGpqDR5uiRiGWDUc3u
+        txNew.vout[0].scriptPubKey = CScript() << OP_DUP << OP_HASH160 << ParseHex("f8434a45fb3bf7447622b1a33f2c03784c15d863") << OP_EQUALVERIFY << OP_CHECKSIG;
         CBlock block;
         block.vtx.push_back(txNew);
         block.hashPrevBlock = 0;
@@ -4188,12 +4189,12 @@ bool InitBlockIndex() {
         block.nVersion = 1;
         block.nTime = 1766448000;
         block.nBits = 0x1e0ffff0;
-        block.nNonce = 627850;
+        block.nNonce = 368544;
 
         if (fTestNet)
         {
             txNew.nTime = block.nTime = 1766448000;
-            block.nNonce = 627850;
+            block.nNonce = 368544;
         }
 
         //// debug print
@@ -4201,7 +4202,7 @@ bool InitBlockIndex() {
         printf("UNIRUST genesis hash: %s\n", hash.ToString().c_str());
         printf("UNIRUST merkle root: %s\n", block.hashMerkleRoot.ToString().c_str());
         block.print();
-        assert(block.hashMerkleRoot == uint256("0x90a12c2ba02fbe06a1b2c445afdc1aac578865fdab7d891dcf9dbf28441d678d"));
+        assert(block.hashMerkleRoot == uint256("0x8c82f5eae83375df08d7bab4f57e1a2960fe3a372b025a104f08c75ad98894c8"));
         assert(hash == hashGenesisBlock);
 
         // Start new block file

@@ -1,4 +1,4 @@
 allocation,percent,amount_unir,address,vesting
-development_ops_treasury,1.0,210000,TBD_UNIRUST_MULTISIG_1,24_month_linear_monthly
+development_ops_treasury,1.0,210000,VZHv7aNFw98nxvAYNGpqDR5uiRiGWDUc3u (owner draft; split to multisig/vesting before launch),24_month_linear_monthly
 exchange_liquidity_reserve,0.5,105000,TBD_UNIRUST_MULTISIG_2,locked_then_quarterly_12_months
 community_bounties,0.5,105000,TBD_UNIRUST_MULTISIG_3,24_month_linear_monthly
