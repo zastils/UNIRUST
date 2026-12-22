@@ -1,5 +1,6 @@
+pub mod block;
+pub mod genesis;
 pub mod params;
+pub mod tx;
 
-pub fn name() -> &'static str {
-    "UNIRUST"
-}
+pub use params::MAINNET;

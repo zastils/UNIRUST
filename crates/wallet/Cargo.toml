@@ -6,3 +6,5 @@ license.workspace = true
 
 [dependencies]
 unirust-core = { path = "../core" }
+serde = { workspace = true }
+hex = { workspace = true }

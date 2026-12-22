@@ -1,4 +1,4 @@
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub struct ChainParams {
     pub name: &'static str,
     pub ticker: &'static str,
@@ -10,6 +10,7 @@ pub struct ChainParams {
     pub bootstrap_window_blocks: u32,
     pub total_supply: u64,
     pub premine_total: u64,
+    pub max_money: u64,
 }
 
 pub const MAINNET: ChainParams = ChainParams {
@@ -23,4 +24,5 @@ pub const MAINNET: ChainParams = ChainParams {
     bootstrap_window_blocks: 500,
     total_supply: 21_000_000,
     premine_total: 420_000,
+    max_money: 21_000_000,
 };

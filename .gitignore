@@ -3,3 +3,14 @@
 cpp-source/src/obj/
 cpp-source/src/unifyd
 cpp-source/src/unirustd
+
+# local runtime artifacts
+.lock
+blocks/
+chainstate/
+database/
+db.log
+debug.log
+peers.dat
+wallet.dat
+txleveldb/
