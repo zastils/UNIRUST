@@ -4188,7 +4188,7 @@ bool InitBlockIndex() {
         block.nVersion = 1;
         block.nTime = 1766448000;
         block.nBits = 0x1e0ffff0;
-        block.nNonce = 0; // TODO: mine/finalize
+        block.nNonce = 0;
 
         if (fTestNet)
         {
@@ -4196,12 +4196,23 @@ bool InitBlockIndex() {
             block.nNonce = 0;
         }
 
+        // Mine genesis (PoW-style nonce search to satisfy nBits)
+        {
+            uint256 hashTarget = CBigNum().SetCompact(block.nBits).getuint256();
+            while (block.GetHash() > hashTarget) {
+                ++block.nNonce;
+                if (block.nNonce == 0) { ++block.nTime; txNew.nTime = block.nTime; block.vtx[0] = txNew; block.hashMerkleRoot = block.BuildMerkleTree(); }
+            }
+        }
+
         //// debug print
         uint256 hash = block.GetHash();
         printf("UNIRUST genesis hash: %s\n", hash.ToString().c_str());
         printf("UNIRUST merkle root: %s\n", block.hashMerkleRoot.ToString().c_str());
+        printf("UNIRUST genesis nonce: %u\n", block.nNonce);
+        printf("UNIRUST genesis time: %u\n", block.nTime);
         block.print();
-        // TODO: once mined/finalized, hardcode hash/merkle and restore asserts:
+        // TODO: once mined/finalized, hardcode hash/merkle/nonce/time and restore asserts:
         // assert(block.hashMerkleRoot == uint256("0x..."));
         // assert(hash == hashGenesisBlock);
         hashGenesisBlock = hash;
