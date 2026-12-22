@@ -1,0 +1,8 @@
+[package]
+name = "unirust-node"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+unirust-core = { path = "../core" }
