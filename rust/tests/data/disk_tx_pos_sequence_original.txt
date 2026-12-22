@@ -1,0 +1,6 @@
+index=0 txid=13aedd3f43b8cb66d80561fa9470abbd84a96269686d6f12841de0a92126033f nFile=0 nPos=8 nTxOffset=1 serialized_size=68
+serialized_pos=000801
+index=1 txid=4de66785ab6a174421c7d230d087eb314bd72997c81815975d7f4de11174b240 nFile=0 nPos=8 nTxOffset=69 serialized_size=68
+serialized_pos=000845
+index=2 txid=ed9bebb5e268ab307c065e401b7d1a26cac6ea83e2a441c460b6dde75b1a7d58 nFile=0 nPos=8 nTxOffset=137 serialized_size=68
+serialized_pos=00088009

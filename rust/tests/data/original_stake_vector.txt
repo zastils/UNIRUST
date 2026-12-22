@@ -1,0 +1,4 @@
+stake.result=1
+stake.modifier=18422724875696908970
+stake.modifier_hex=ffaaaaaaaaaaaaaa
+stake.generated=1

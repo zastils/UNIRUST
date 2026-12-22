@@ -4,11 +4,11 @@ UNIRUST is a new PoS blockchain/wallet project (new chain, not Unify mainnet).
 
 ## Status
 
-**Option 2 selected: Rust implementation path (in progress).**
+**Option 2 (Rust path) started using the existing Unify Rust port as base.**
 
-- `crates/` = Rust workspace (real starting point, currently scaffold/core primitives only)
-- `cpp-source/` = forked C++ Unify-derived reference node used to mine/finalize the draft genesis and validate early chain params
-- Consensus/network/wallet/staking are **not implemented in Rust yet**
+- `rust/` = Rust codebase copied from `unify-wallet/rust-testing` (Unify-derived differential/port code) + new `unirust_params` module with UNIRUST chain/genesis constants. **Compiles (`cargo check --lib`).**
+- `cpp-source/` = C++ Unify-derived reference node used to mine/finalize the draft UNIRUST genesis and smoke-test startup.
+- Rust consensus/network/wallet/staking are **not switched to UNIRUST yet** (most modules/tests are still Unify-oriented).
 
 ## Draft chain decisions
 
@@ -38,8 +38,8 @@ UNIRUST is a new PoS blockchain/wallet project (new chain, not Unify mainnet).
 
 ## Next steps (Rust path)
 
-1. Implement consensus-accurate serialization/hashing (tx/block/merkle/scrypt PoW header hash)
-2. Port PoS kernel + block validation rules (including block-1 bootstrap)
-3. Implement chainstate/storage + P2P sync
-4. Implement wallet (keys, UTXOs, staking, RPC)
+1. Re-parameterize Rust port for UNIRUST (magic/ports/address prefixes/genesis/checkpoints/supply)
+2. Replace Unify genesis/checkpoint assumptions with UNIRUST genesis
+3. Implement/port PoS-from-block-1 bootstrap consensus rules
+4. Implement P2P sync, wallet, staking, RPC
 5. Private 2-node testnet, then public testnet
