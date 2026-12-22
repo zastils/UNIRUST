@@ -6,28 +6,23 @@ Experimental Rust PoS blockchain/wallet (new chain, block 1 PoS bootstrap).
 
 Early scaffold only. Consensus/network/wallet are not implemented yet.
 
-## Proposed launch parameters (draft)
+## Draft decisions
 
-- Name: UNIRUST
-- Ticker: UNIR
-- Consensus: Proof-of-Stake (PoS)
-- Start: block 1 PoS bootstrap (requires premine/stake bootstrap rules)
-- Owner premine: 2% (disclosed, vesting recommended)
-- Remaining supply: 98% distributed by staking/rewards
+- Name: **UNIRUST**
+- Ticker: **UNIR**
+- Consensus: **Proof-of-Stake (PoS)**
+- Launch: **PoS from block 1** (bootstrap rules required)
+- Owner premine: **2%** (disclosed, vesting recommended)
 
-## Premine (2%)
+## Docs
 
-The 2% premine is intended for development/operations. Recommended controls:
+- [Draft chain spec](docs/spec-draft.md)
+- [Launch plan](docs/launch-plan.md)
 
-- publish premine address(es)
-- use multisig
-- publish vesting/unlock schedule
+## Next implementation steps
 
-## Next steps
-
-1. Define chain parameters (ports, address prefixes, magic bytes, block time)
-2. Define genesis block and premine outputs
-3. Implement PoS bootstrap rules for early blocks
-4. Implement node networking + sync
-5. Implement wallet + staking
-6. Testnet before mainnet
+1. Freeze chain parameters and supply model
+2. Generate genesis with 2% premine outputs
+3. Implement consensus/bootstrap rules
+4. Implement P2P node + wallet + staking
+5. Run private/public testnet
