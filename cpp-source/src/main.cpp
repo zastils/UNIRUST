@@ -4770,14 +4770,11 @@ bool static ProcessMessage(CNode* pfrom, string strCommand, CDataStream& vRecv)
     else if (strCommand == "verack")
     {
         pfrom->SetRecvVersion(min(pfrom->nVersion, PROTOCOL_VERSION));
-        if (fSPV)
-        {
-            pfrom->fRelayTxes = true;
-            if (pindexBest)
-                pfrom->PushGetBlocks(pindexBest, uint256(0));
-            else if (pindexGenesisBlock)
-                pfrom->PushGetBlocks(pindexGenesisBlock, uint256(0));
-        }
+        pfrom->fRelayTxes = true;
+        if (pindexBest)
+            pfrom->PushGetBlocks(pindexBest, uint256(0));
+        else if (pindexGenesisBlock)
+            pfrom->PushGetBlocks(pindexGenesisBlock, uint256(0));
     }
 
 
