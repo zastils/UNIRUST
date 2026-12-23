@@ -1201,7 +1201,7 @@ void MapPort(bool)
 // The first name is used as information source for addrman.
 // The second name should resolve to a list of seed addresses.
 static const char *strMainNetDNSSeed[][2] = {
-    // UNIRUST: no DNS seeds yet
+    // UNIFY: no DNS seeds yet
     {NULL, NULL}
 };
 
@@ -1216,6 +1216,13 @@ void ThreadDNSAddressSeed()
     int found = 0;
 
     printf("Loading addresses from DNS seeds (could take a while)\n");
+
+    // UNIFY: static seed node (VPS)
+    if (!fTestNet) {
+        AddOneShot("62.83.182.165:28444");
+        found++;
+        printf("%s: added static seed 62.83.182.165:28444\n", __func__);
+    }
 
     for (unsigned int seed_idx = 0; strDNSSeed[seed_idx][0] != NULL; seed_idx++) {
         if (HaveNameProxy()) {

@@ -1561,7 +1561,10 @@ bool CWallet::GetStakeWeight(const CKeyStore& keystore, uint64& nAverageWeight, 
     set<pair<const CWalletTx*,unsigned int> > setCoins;
     int64 nValueIn = 0;
 
-    if (!SelectCoinsSimple(nBalance - nReserveBalance, GetTime(), COINBASE_MATURITY + 20, setCoins, nValueIn))
+    int nMinStakeConfirms = COINBASE_MATURITY + 20;
+    if (pindexBest && pindexBest->nHeight < 500)
+        nMinStakeConfirms = 1;
+    if (!SelectCoinsSimple(nBalance - nReserveBalance, GetTime(), nMinStakeConfirms, setCoins, nValueIn))
         return false;
 
     if (setCoins.empty())
@@ -1585,7 +1588,11 @@ bool CWallet::GetStakeWeight(const CKeyStore& keystore, uint64& nAverageWeight, 
         // Deal with transaction timestmap
         unsigned int nTimeTx = tx.nTime ? tx.nTime : mapBlockIndex[hashBlock]->nTime;
 
-        int64 nTimeWeight = GetCoinAgeWeight((int64)nTimeTx, (int64)GetTime());
+        int64 nMinAge = nStakeMinAge;
+        if (pindexBest && pindexBest->nHeight < 500) nMinAge = 0;
+        int64 nTimeWeight = min((int64)GetTime() - (int64)nTimeTx - nMinAge, (int64)nStakeMaxAge);
+        if (nTimeWeight < 0) nTimeWeight = 0;
+        if (nMinAge == 0 && nTimeWeight < 60*60) nTimeWeight = 60*60;
         CBigNum bnCoinDayWeight = CBigNum(pcoin.first->vout[pcoin.second].nValue) * nTimeWeight / COIN / (24 * 60 * 60);
 
         // Weight is greater than zero
@@ -1628,7 +1635,10 @@ bool CWallet::CreateCoinStake(const CKeyStore& keystore, unsigned int nBits, int
     int64 nValueIn = 0;
 
     // Select coins with suitable depth
-    if (!SelectCoinsSimple(nBalance - nReserveBalance, txNew.nTime, COINBASE_MATURITY + 20, setCoins, nValueIn))
+    int nMinStakeConfirms = COINBASE_MATURITY + 20;
+    if (pindexBest && pindexBest->nHeight < 500)
+        nMinStakeConfirms = 1;
+    if (!SelectCoinsSimple(nBalance - nReserveBalance, txNew.nTime, nMinStakeConfirms, setCoins, nValueIn))
         return false;
 
     if (setCoins.empty())
@@ -1660,8 +1670,13 @@ bool CWallet::CreateCoinStake(const CKeyStore& keystore, unsigned int nBits, int
         }
 
         static int nMaxStakeSearchInterval = 60;
-        if (block.GetBlockTime() + nStakeMinAge > txNew.nTime - nMaxStakeSearchInterval)
-            continue; // only count coins meeting min age requirement
+        {
+            unsigned int nMinAge = nStakeMinAge;
+            if (pindexBest && pindexBest->nHeight < 500)
+                nMinAge = 0;
+            if (block.GetBlockTime() + nMinAge > txNew.nTime - nMaxStakeSearchInterval)
+                continue; // only count coins meeting min age requirement
+        }
 
         bool fKernelFound = false;
         for (unsigned int n=0; n<min(nSearchInterval,(int64)nMaxStakeSearchInterval) && !fKernelFound && pindexPrev == pindexBest; n++)

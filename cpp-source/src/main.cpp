@@ -48,9 +48,9 @@ CTxMemPool mempool;
 unsigned int nTransactionsUpdated = 0;
 
 map<uint256, CBlockIndex*> mapBlockIndex;
-// UNIRUST genesis (finalized: owner premine address, scrypt-PoW-mined)
-uint256 hashGenesisBlock("0xb7bf6e20170b6336b9fa347d4b8e267bcda001e05a1833c8a6b27a13751adaad");
-uint256 hashGenesisBlockTestNet("0xb7bf6e20170b6336b9fa347d4b8e267bcda001e05a1833c8a6b27a13751adaad");
+// UNIFY own-genesis chain (WIP)
+uint256 hashGenesisBlock("0x04adc366dd4aecc2fff86b76745837785b7327f4f3b8f07159992558e7001d22");
+uint256 hashGenesisBlockTestNet("0x04adc366dd4aecc2fff86b76745837785b7327f4f3b8f07159992558e7001d22");
 static CBigNum bnProofOfWorkLimit(~uint256(0) >> 20); // Unify: starting difficulty is 1 / 2^12
 CBlockIndex* pindexGenesisBlock = NULL;
 int nBestHeight = -1;
@@ -820,7 +820,7 @@ set<pair<COutPoint, unsigned int> > setStakeSeenOrphan;
 static CBigNum bnProofOfStakeLimit(~uint256(0) >> 20);
 int64 nReserveBalance = 0;
 
-unsigned int nStakeMinAge = 8 * 60 * 60; // UNIRUST: 8 hours (bootstrap window relaxes in kernel)
+unsigned int nStakeMinAge = 8 * 60 * 60; // UNIFY: 8 hours (bootstrap window relaxes in kernel)
 unsigned int nStakeMaxAge = 30 * 24 *  60 * 60; // 30 days
 extern enum Checkpoints::CPMode CheckpointsMode;
 
@@ -3599,7 +3599,7 @@ bool CBlock::SignBlock(CWallet& wallet, int64 nFees)
     if (nSearchTime > nLastCoinStakeSearchTime)
     {
         if (fDebug)
-            printf("CBlock::SignBlock : about to create coinstake: nFees=%lld\n", nFees);
+            printf("CBlock::SignBlock : about to create coinstake: nFees=%lld\n", (long long)nFees);
         if (wallet.CreateCoinStake(wallet, nBits, nSearchTime-nLastCoinStakeSearchTime, nFees, txCoinStake, key))
         {
             printf("CBlock::SignBlock : coinstake created\n");
@@ -4175,40 +4175,40 @@ bool InitBlockIndex() {
 
     // Only add the genesis block if not reindexing (in which case we reuse the one already on disk)
     if (!fReindex) {
-        // UNIRUST Genesis block (DRAFT - mine/finalize before launch)
-        // Premine: 2% of 21,000,000 UNIR = 420,000 UNIR
-        const char* pszTimestamp = "UNIRUST 2026-12-22 PoS from block 1";
+        // UNIFY own-genesis block (WIP)
+        // Premine: 10% of 21,000,000 UNIFY = 2,100,000 UNIFY (2% owner + 8% rewards/giveaway)
+        const char* pszTimestamp = "UNIFY 2026-12-23 own genesis";
         CTransaction txNew;
         txNew.nVersion = 1;
-        txNew.nTime = 1766448000; // 2026-12-22 00:00:00 UTC (draft)
+        txNew.nTime = 1776528000;
         txNew.vin.resize(1);
-        txNew.vout.resize(1);
+        txNew.vout.resize(2);
         txNew.vin[0].scriptSig = CScript() << 486604799 << CBigNum(4) << vector<unsigned char>((const unsigned char*)pszTimestamp, (const unsigned char*)pszTimestamp + strlen(pszTimestamp));
-        txNew.vout[0].nValue = 420000 * COIN; // 2% premine
-        // UNIRUST premine owner address (generated 2026-12-23). Private key stored locally by operator.
-        // Address: VZHv7aNFw98nxvAYNGpqDR5uiRiGWDUc3u
-        txNew.vout[0].scriptPubKey = CScript() << OP_DUP << OP_HASH160 << ParseHex("f8434a45fb3bf7447622b1a33f2c03784c15d863") << OP_EQUALVERIFY << OP_CHECKSIG;
+        txNew.vout[0].nValue = 420000 * COIN; // 2% owner
+        txNew.vout[0].scriptPubKey = CScript() << OP_DUP << OP_HASH160 << ParseHex("55ac8c8b552b539e5eca96ead576f12c32525d62") << OP_EQUALVERIFY << OP_CHECKSIG; // UVo26c3spyUH4gzhKkBzKNFPLRFJrHUMr8
+        txNew.vout[1].nValue = 1680000 * COIN; // 8% rewards/giveaway
+        txNew.vout[1].scriptPubKey = CScript() << OP_DUP << OP_HASH160 << ParseHex("bd58e5e71430412d158cb8ad08c39bc44893d15d") << OP_EQUALVERIFY << OP_CHECKSIG; // UfFCAPLoU6ibqHaN7MCsyBDtJFc72AWpTv
         CBlock block;
         block.vtx.push_back(txNew);
         block.hashPrevBlock = 0;
         block.hashMerkleRoot = block.BuildMerkleTree();
         block.nVersion = 1;
-        block.nTime = 1766448000;
+        block.nTime = 1776528000;
         block.nBits = 0x1e0ffff0;
-        block.nNonce = 306628;
+        block.nNonce = 1334023;
 
         if (fTestNet)
         {
-            txNew.nTime = block.nTime = 1766448000;
-            block.nNonce = 306628;
+            txNew.nTime = block.nTime = 1776528000;
+            block.nNonce = 1334023;
         }
 
         //// debug print
         uint256 hash = block.GetHash();
-        printf("UNIRUST genesis hash: %s\n", hash.ToString().c_str());
-        printf("UNIRUST merkle root: %s\n", block.hashMerkleRoot.ToString().c_str());
+        printf("UNIFY genesis hash: %s\n", hash.ToString().c_str());
+        printf("UNIFY merkle root: %s\n", block.hashMerkleRoot.ToString().c_str());
         block.print();
-        assert(block.hashMerkleRoot == uint256("0x8c82f5eae83375df08d7bab4f57e1a2960fe3a372b025a104f08c75ad98894c8"));
+        assert(block.hashMerkleRoot == uint256("0x8967084d22ebe3a43c992deb79f48ec94c8c6786bb9fbd803789fcd1ae4fbd42"));
         assert(hash == hashGenesisBlock);
 
         // Start new block file
@@ -4492,7 +4492,7 @@ bool static AlreadyHave(const CInv& inv)
 // The message start string is designed to be unlikely to occur in normal data.
 // The characters are rarely used upper ASCII, not valid as UTF-8, and produce
 // a large 4-byte int at any alignment.
-unsigned char pchMessageStart[4] = { 0xd2, 0x55, 0x1a, 0x01 }; // UNIRUST mainnet magic
+unsigned char pchMessageStart[4] = { 0xd2, 0x55, 0x1a, 0x01 }; // UNIFY mainnet magic
 
 
 void static ProcessGetData(CNode* pfrom)

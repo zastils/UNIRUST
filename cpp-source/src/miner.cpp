@@ -579,15 +579,16 @@ void StakeMiner(CWallet *pwallet)
         if (fTryToSync)
         {
             fTryToSync = false;
-            if (vNodes.size() < 3 || nBestHeight < GetNumBlocksOfPeers())
+            if (vNodes.empty() || nBestHeight < GetNumBlocksOfPeers())
             {
-                MilliSleep(60000);
+                MilliSleep(10000);
                 continue;
             }
         }
 
-        while (pindexBest->nHeight < LAST_POW_BLOCK)
-            MilliSleep(60000);
+        // UNIFY new-genesis: allow PoS from block 1 (bootstrap)
+        // while (pindexBest->nHeight < LAST_POW_BLOCK)
+        //     MilliSleep(60000);
 
         //
         // Create new block

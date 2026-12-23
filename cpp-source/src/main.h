@@ -63,11 +63,11 @@ static const int64 MAX_MONEY = 21000000 * COIN;
 inline bool MoneyRange(int64 nValue) { return (nValue >= 0 && nValue <= MAX_MONEY); }
 
 // Unify PoS - aiming for UTC 12pm sept3 2017
-static const int LAST_POW_BLOCK = 15924;
+static const int LAST_POW_BLOCK = 10; // UNIFY new-genesis: PoS after bootstrap
 //static const int64 COIN_YEAR_REWARD = 5 * CENT; // 5% per year
 
 /** Coinbase transaction outputs can only be spent after this number of new blocks (network rule) */
-static const int COINBASE_MATURITY = 1;
+static const int COINBASE_MATURITY = 0;
 static const int COINBASE_MATURITY_NEW = 20;
 /** Block at which COINBASE_MATURITY_NEW comes into effect **/
 static const int COINBASE_MATURITY_SWITCH = LAST_POW_BLOCK;

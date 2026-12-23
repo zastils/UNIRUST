@@ -230,6 +230,15 @@ static bool GetKernelStakeModifier(uint256 hashBlockFrom, uint64& nStakeModifier
     {
         if (!pindex->pnext)
         {   // reached best block; may happen if node is behind on block chain
+            // UNIFY new-genesis bootstrap: no stake modifiers exist on early PoW chain.
+            // Use deterministic fallback modifier so PoS can start.
+            if (pindexBest && pindexBest->nHeight <= LAST_POW_BLOCK + 500)
+            {
+                nStakeModifier = hashBlockFrom.Get64();
+                nStakeModifierHeight = pindexFrom->nHeight;
+                nStakeModifierTime = pindexFrom->GetBlockTime();
+                return true;
+            }
             if (fPrintProofOfStake || (pindex->GetBlockTime() + nStakeMinAge - nStakeModifierSelectionInterval > GetAdjustedTime()))
                 return error("GetKernelStakeModifier() : reached best block at height %d from block at height %d with nStakeModifierSelectionInterval %" PRI64d" \n ",
                     pindex->nHeight, pindexFrom->nHeight, nStakeModifierSelectionInterval);
@@ -281,20 +290,21 @@ bool CheckStakeKernelHash(unsigned int nBits, const CBlock& blockFrom, unsigned 
     if (nTimeTx < nTimeTxPrev)  // Transaction timestamp violation
         return error("CheckStakeKernelHash() : nTime violation: nTimeTx < txPrev.nTime");
 
-    {
-        unsigned int nMinAge = nStakeMinAge;
-        // UNIRUST bootstrap: allow early premine staking from block 1
-        if (pindexBest && pindexBest->nHeight < 500)
-            nMinAge = 0;
-        if (nTimeBlockFrom + nMinAge > nTimeTx) // Min age requirement
-            return error("CheckStakeKernelHash() : min age violation");
-    }
+    unsigned int nMinAge = nStakeMinAge;
+    // UNIFY bootstrap: allow early premine staking from block 1
+    if (pindexBest && pindexBest->nHeight < 500)
+        nMinAge = 0;
+    if (nTimeBlockFrom + nMinAge > nTimeTx) // Min age requirement
+        return error("CheckStakeKernelHash() : min age violation nTimeBlockFrom=%u nMinAge=%u nTimeTx=%u", nTimeBlockFrom, nMinAge, nTimeTx);
 
     CBigNum bnTargetPerCoinDay;
     bnTargetPerCoinDay.SetCompact(nBits);
     int64 nValueIn = txPrev.vout[prevout.n].nValue;
     uint256 hashBlockFrom = blockFrom.GetHash();
-    CBigNum bnCoinDayWeight = CBigNum(nValueIn) * GetCoinAgeWeight((int64)nTimeTxPrev, (int64)nTimeTx) / COIN / (24 * 60 * 60);
+    int64 nTimeWeight = min((int64)nTimeTx - (int64)nTimeTxPrev - (int64)nMinAge, (int64)nStakeMaxAge);
+    if (nTimeWeight < 0) nTimeWeight = 0;
+    if (nMinAge == 0 && nTimeWeight < 60*60) nTimeWeight = 60*60; // bootstrap: ensure non-zero weight
+    CBigNum bnCoinDayWeight = CBigNum(nValueIn) * nTimeWeight / COIN / (24 * 60 * 60);
     targetProofOfStake = (bnCoinDayWeight * bnTargetPerCoinDay).getuint256();
 
     // Calculate hash

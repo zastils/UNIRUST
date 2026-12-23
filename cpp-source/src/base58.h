@@ -272,7 +272,7 @@ class CBitcoinAddress : public CBase58Data
 public:
     enum
     {
-        PUBKEY_ADDRESS = 70, // UNIRUST addresses start with U/R range (finalize before genesis)
+        PUBKEY_ADDRESS = 70, // UNIFY addresses start with U/R range (finalize before genesis)
         SCRIPT_ADDRESS = 12,
         PUBKEY_ADDRESS_TEST = 111,
         SCRIPT_ADDRESS_TEST = 196,

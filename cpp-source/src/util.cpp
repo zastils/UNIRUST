@@ -1067,7 +1067,7 @@ boost::filesystem::path GetDefaultDataDir()
     // Unix: ~/.bitcoin
 #ifdef WIN32
     // Windows
-    return GetSpecialFolderPath(CSIDL_APPDATA) / "UNIRUST";
+    return GetSpecialFolderPath(CSIDL_APPDATA) / "UNIFY";
 #else
     fs::path pathRet;
     char* pszHome = getenv("HOME");
@@ -1079,10 +1079,10 @@ boost::filesystem::path GetDefaultDataDir()
     // Mac
     pathRet /= "Library/Application Support";
     fs::create_directory(pathRet);
-    return pathRet / "UNIRUST";
+    return pathRet / "UNIFY";
 #else
     // Unix
-    return pathRet / ".unirust";
+    return pathRet / ".unify";
 #endif
 #endif
 }
@@ -1123,7 +1123,7 @@ const boost::filesystem::path &GetDataDir(bool fNetSpecific)
 
 boost::filesystem::path GetConfigFile()
 {
-    boost::filesystem::path pathConfigFile(GetArg("-conf", "unirust.conf"));
+    boost::filesystem::path pathConfigFile(GetArg("-conf", "unify.conf"));
     if (!pathConfigFile.is_absolute()) pathConfigFile = GetDataDir(false) / pathConfigFile;
     return pathConfigFile;
 }
@@ -1157,7 +1157,7 @@ void ReadConfigFile(map<string, string>& mapSettingsRet,
 
 boost::filesystem::path GetPidFile()
 {
-    boost::filesystem::path pathPidFile(GetArg("-pid", "unirustd.pid"));
+    boost::filesystem::path pathPidFile(GetArg("-pid", "unifyd.pid"));
     if (!pathPidFile.is_absolute()) pathPidFile = GetDataDir() / pathPidFile;
     return pathPidFile;
 }
