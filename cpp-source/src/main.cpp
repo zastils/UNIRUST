@@ -2615,12 +2615,16 @@ bool CBlock::ConnectBlock(CValidationState &state, CBlockIndex* pindex, CCoinsVi
     // verify that the view's current state corresponds to the previous block
     assert(pindex->pprev == view.GetBestBlock());
 
-    // Special case for the genesis block, skipping connection of its transactions
-    // (its coinbase is unspendable)
+    // Special case for the genesis block: connect it (premine outputs must be spendable)
     if (GetHash() == hashGenesisBlock) {
+        // Add genesis outputs to UTXO set so premine is spendable
+        for (unsigned int i = 0; i < vtx.size(); i++) {
+            CCoins coins(vtx[i], pindex->nHeight);
+            view.SetCoins(GetTxHash(i), coins);
+        }
         view.SetBestBlock(pindex);
         pindexGenesisBlock = pindex;
-        pindexGenesisBlock->nMoneySupply = 3000 * COIN;
+        pindexGenesisBlock->nMoneySupply = 2100000 * COIN;
         return true;
     }
 
@@ -2730,7 +2734,7 @@ bool CBlock::ConnectBlock(CValidationState &state, CBlockIndex* pindex, CCoinsVi
     if (IsProofOfWork())
     {
         // Check coinbase reward
-        if (vtx[0].GetValueOut() > GetBlockValue(pindex->nHeight, nFees))
+        if (GetHash() != hashGenesisBlock && vtx[0].GetValueOut() > GetBlockValue(pindex->nHeight, nFees))
             return state.DoS(100, error("ConnectBlock() : coinbase pays too much (actual=%" PRI64d" vs limit=%" PRI64d")", vtx[0].GetValueOut(), GetBlockValue(pindex->nHeight, nFees)));
     }
     else if (IsProofOfStake())

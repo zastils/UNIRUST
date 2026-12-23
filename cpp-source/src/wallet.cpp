@@ -553,6 +553,17 @@ bool CWallet::AddToWalletIfInvolvingMe(const uint256 &hash, const CTransaction& 
             // Get merkle branch if transaction was found in a block
             if (pblock)
                 wtx.SetMerkleBranch(pblock);
+            if (fExisted && fUpdate)
+            {
+                // Refresh existing tx so newly-imported keys are credited
+                wtx.nTimeReceived = mapWallet[hash].nTimeReceived;
+                wtx.nOrderPos = mapWallet[hash].nOrderPos;
+                wtx.nTimeSmart = mapWallet[hash].nTimeSmart;
+                wtx.BindWallet(this);
+                mapWallet[hash] = wtx;
+                mapWallet[hash].WriteToDisk();
+                return true;
+            }
             return AddToWallet(wtx);
         }
         else
